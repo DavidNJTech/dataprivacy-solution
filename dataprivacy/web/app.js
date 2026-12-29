@@ -6,6 +6,13 @@ const el = (tag, texto, classe) => {
   if (classe) e.className = classe;
   return e;
 };
+function descarregar(nome, base64) {
+  const a = el("a");
+  a.download = nome;
+  a.href = URL.createObjectURL(new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))]));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 const n = (x) => x.toLocaleString("pt-PT");
 
 async function pedir(url, corpo, erro, botao) {
@@ -66,10 +73,11 @@ function item(titulo, sub, risco, aberto) {
 
 /* navegação */
 function mostrar() {
-  const v = ["texto", "ficheiros", "bases", "ia"].find((x) => location.hash === "#" + x) || "texto";
+  const v = ["texto", "ficheiros", "anonimato", "bases", "ia"].find((x) => location.hash === "#" + x) || "texto";
   document.querySelectorAll(".vista").forEach((s) => { s.hidden = s.id !== "v-" + v; });
   document.querySelectorAll("nav a").forEach((a) => a.hash === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   scrollTo(0, 0);
+  if (v === "anonimato") pintar();
 }
 addEventListener("hashchange", mostrar);
 
@@ -148,6 +156,7 @@ async function enviar(lista) {
     $("f-lista").prepend(espera);
     const d = new FormData();
     d.append("ficheiro", f);
+    d.append("modo", $("f-modo").value);
     const j = await pedir("/api/ficheiro", d, "f-erro");
     espera.remove();
     if (!j) { erros.push(`${f.name}: ${$("f-erro").textContent}`); continue; }
@@ -172,6 +181,84 @@ const zona = $("zona");
   e.preventDefault(); zona.classList.toggle("sobre", t === "dragover");
   if (t === "drop") enviar([...e.dataTransfer.files]);
 }));
+
+/* teste de anonimato */
+let tabelaA = null, resA = null, vezA = 0;
+
+function pintar() {
+  const c = $("a-tela");
+  if (!resA || !c.clientWidth) return;
+  const g = resA.grupos, max = 1500, passo = Math.max(1, Math.ceil(g.length / max));
+  const v = g.filter((_, i) => i % passo === 0), larg = c.clientWidth;
+  const lado = Math.max(7, Math.min(22, Math.floor(Math.sqrt((larg * 380) / v.length)))), cols = Math.floor(larg / lado);
+  const alt = Math.ceil(v.length / cols) * lado, r = devicePixelRatio || 1, css = getComputedStyle(document.documentElement);
+  const cor = (x) => css.getPropertyValue(x).trim(), [um, poucos, muitos] = [cor("--vermelho"), cor("--amarelo"), cor("--multidao")];
+  c.width = larg * r; c.height = alt * r; c.style.height = alt + "px";
+  const x = c.getContext("2d");
+  x.scale(r, r);
+  v.forEach((k, i) => {
+    x.fillStyle = k === 1 ? um : k < resA.k ? poucos : muitos;
+    x.fillRect((i % cols) * lado, Math.floor(i / cols) * lado, lado - 2, lado - 2);
+  });
+}
+addEventListener("resize", pintar);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", pintar);
+
+const niveisA = () => Object.fromEntries(resA.colunas.map((c) => [c.nome, c.nivel]));
+
+async function testar(niveis, copia) {
+  const vez = ++vezA, d = new FormData();
+  d.append("ficheiro", tabelaA);
+  if (niveis) d.append("niveis", JSON.stringify(niveis));
+  if (copia) d.append("copia", "true");
+  const j = await pedir("/api/anonimato", d, "a-erro");
+  return copia || vez === vezA ? j : null;
+}
+
+function mostrarA(j) {
+  if (!j) return;
+  resA = j;
+  $("a-res").hidden = false;
+  const f = $("a-frase"), forte = (t) => el("strong", t);
+  if (j.unicas) f.replaceChildren(forte(`${n(j.unicas)} de ${n(j.pessoas)}`), j.unicas === 1 ? " pessoas é única. Quem souber estes dados descobre quem é." : " pessoas são únicas. Quem souber estes dados descobre quem são.");
+  else if (j.expostas) f.replaceChildren("Ninguém é único, mas ", forte(`${n(j.expostas)} de ${n(j.pessoas)}`), " pessoas estão em grupos muito pequenos.");
+  else f.replaceChildren(forte("Ninguém se destaca."), ` As ${n(j.pessoas)} pessoas têm pelo menos quatro iguais a si.`);
+  $("a-tela").setAttribute("aria-label", `${j.unicas} pessoas únicas, ${j.expostas - j.unicas} em grupos de 2 a 4 e ${j.pessoas - j.expostas} em grupos de 5 ou mais`);
+  $("a-directas").textContent = j.directas.length ? `Já fora da conta, porque identificam directamente: ${j.directas.join(", ")}.` : "";
+  const c = $("a-colunas");
+  if (c.dataset.colunas !== JSON.stringify(j.colunas.map((x) => x.nome)) || !c.contains(document.activeElement)) {
+    c.replaceChildren(el("legend", "O que se sabe da pessoa"), ...j.colunas.map((col) => {
+      const l = el("label", col.nome, "campo"), s = el("select");
+      col.niveis.forEach((t, i) => s.add(new Option(t, i)));
+      s.add(new Option("Não identifica", "fora"));
+      s.value = col.nivel === null ? "fora" : col.nivel;
+      s.onchange = async () => mostrarA(await testar({ ...niveisA(), [col.nome]: s.value === "fora" ? null : +s.value }));
+      l.append(s);
+      return l;
+    }));
+    c.dataset.colunas = JSON.stringify(j.colunas.map((x) => x.nome));
+  }
+  const s = j.sugestao, feito = s && Object.entries(s.niveis).every(([k, v]) => niveisA()[k] === v);
+  $("a-aplicar").disabled = !s || feito;
+  $("a-nota").textContent = !s ? "Escolhe pelo menos uma coluna que ajude a identificar alguém."
+    : feito ? "Sugestão aplicada." + (j.expostas ? ` A cópia deixa de fora ${n(j.expostas)} ${j.expostas === 1 ? "pessoa que ainda se destaca" : "pessoas que ainda se destacam"}.` : "")
+    : "Perde o mínimo de detalhe para quase todos ficarem em grupos de 5 ou mais.";
+  pintar();
+}
+async function abrirA(f) {
+  tabelaA = f;
+  $("a-retiradas").textContent = "Retira quem ficar em grupos com menos de 5.";
+  mostrarA(await testar());
+}
+$("a-fich").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) abrirA(f); };
+$("a-exemplo").onclick = async () => abrirA(new File([await (await fetch("/web/exemplo_inquerito.csv")).blob()], "inquerito_ficticio.csv"));
+$("a-aplicar").onclick = async () => mostrarA(await testar({ ...niveisA(), ...resA.sugestao.niveis }));
+$("a-copia").onclick = async () => {
+  const j = await testar(niveisA(), true);
+  if (!j) return;
+  descarregar(j.nome, j.conteudo);
+  $("a-retiradas").textContent = j.retiradas ? `Cópia criada. ${n(j.retiradas)} ${j.retiradas === 1 ? "pessoa foi retirada" : "pessoas foram retiradas"} por estar em grupos com menos de 5.`.replace("por estar", j.retiradas === 1 ? "por estar" : "por estarem") : "Cópia criada com todas as pessoas.";
+};
 
 /* bases de dados: o relatório é lido no browser, não é enviado */
 function mostrarBase(r) {

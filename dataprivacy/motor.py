@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import re
+import secrets
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -16,9 +17,10 @@ from presidio_anonymizer import AnonymizerEngine
 from presidio_anonymizer.entities import OperatorConfig, RecognizerResult as Trecho
 
 from . import detectores
+from .ficticios import Ficticios
 
 LIMIAR = 0.4
-MODOS = ("parcial", "etiqueta", "pseudonimo", "cofre")
+MODOS = ("parcial", "etiqueta", "ficticio", "pseudonimo", "cofre")
 
 ROTULOS = {
     "PERSON": "Nome", "AO_BI": "Bilhete de Identidade", "AO_NIF": "NIF", "AO_IBAN": "IBAN",
@@ -63,6 +65,11 @@ def analisador() -> AnalyzerEngine:
     return AnalyzerEngine(registry=reg, nlp_engine=nlp, supported_languages=["pt"])
 
 
+# "A Nzinga Mbala", "IBAN de Nzinga Mbala": estas palavras não fazem parte do nome
+_ANTES_DO_NOME = re.compile(
+    r"(?:(?:[AO]s?|IBAN|NBA|NIF|BI|ATM|Clientes?|Senhora?|Sra?\.?|Dra?\.?)\s+(?:d[aeo]\s+)?)+(?=\S+\s+\S)")
+
+
 def _palavra_solta(texto: str, r) -> bool:
     """O modelo toma muitas vezes a primeira palavra da frase por um nome ("Atraso na resposta").
 
@@ -79,6 +86,9 @@ def analisar(texto: str, limiar: float = LIMIAR, contexto: list[str] | None = No
         return []
     brutos = analisador().analyze(texto, language="pt", score_threshold=limiar, context=contexto)
     brutos = [r for r in brutos if not _palavra_solta(texto, r)]
+    for r in brutos:
+        if r.entity_type == "PERSON" and (m := _ANTES_DO_NOME.match(texto[r.start:r.end])):
+            r.start += m.end()
     # ganha a maior confiança; em empate, o detector angolano e depois o trecho maior
     brutos.sort(key=lambda r: (-r.score, not r.entity_type.startswith("AO_"), -(r.end - r.start)))
     aceites: list[Achado] = []
@@ -132,6 +142,7 @@ class Mascarador:
 
     parcial     J*** S***          legível, irreversível na prática mas ainda dado pessoal
     etiqueta    <NOME>             remove o valor
+    ficticio    Ana Zau            troca por dados inventados com o mesmo formato
     pseudonimo  NOME_a1b2c3d4e5    HMAC com chave: o mesmo valor dá sempre o mesmo código
     cofre       <NOME_1>           reversível com o mapa em `cofre`
     """
@@ -145,6 +156,8 @@ class Mascarador:
         self.cofre: dict[str, str] = {}
         self._vistos: dict[tuple[str, str], str] = {}
         self._n: dict[str, int] = {}
+        # sem chave, os substitutos mudam a cada utilização e não podem ser recalculados
+        self._ficticios = Ficticios(self.chave or secrets.token_bytes(32))
 
     def valor(self, entidade: str, v: str) -> str:
         et = ETIQUETAS.get(entidade, entidade)
@@ -152,6 +165,8 @@ class Mascarador:
             return mascara_parcial(entidade, v)
         if self.modo == "etiqueta":
             return f"<{et}>"
+        if self.modo == "ficticio":
+            return self._ficticios.valor(entidade, _normalizar(entidade, v), v)
         if self.modo == "pseudonimo":
             msg = f"{et}|{_normalizar(entidade, v)}".encode()
             return f"{et}_{hmac.new(self.chave, msg, hashlib.sha256).hexdigest()[:10]}"

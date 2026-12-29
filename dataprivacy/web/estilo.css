@@ -1,11 +1,11 @@
 @font-face{font-family:Archivo;src:url(fontes/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{
   --fundo:#ebe7ec;--papel:#fff;--tinta:#1b1418;--suave:#66595f;--linha:#d3cbd2;
-  --vermelho:#b3142b;--amarelo:#ffcf33;--sobre-amarelo:#1b1418;--tarja:#1b1418;--sobre-tarja:#fff;--lateral:#1b1418;--erro:#b3142b;
+  --vermelho:#b3142b;--amarelo:#ffcf33;--sobre-amarelo:#1b1418;--tarja:#1b1418;--sobre-tarja:#fff;--lateral:#1b1418;--erro:#b3142b;--multidao:#b9aeb6;
 }
 @media(prefers-color-scheme:dark){:root{
   --fundo:#1d161a;--papel:#2a2126;--tinta:#f4edf0;--suave:#b9a9b1;--linha:#4a3d44;
-  --vermelho:#d8304a;--amarelo:#f3c22b;--tarja:#0b0709;--lateral:#120d10;--erro:#ff8f9d}}
+  --vermelho:#d8304a;--amarelo:#f3c22b;--tarja:#0b0709;--lateral:#120d10;--erro:#ff8f9d;--multidao:#5d4e56}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;display:grid;grid-template-columns:236px minmax(0,1fr);background:var(--fundo);color:var(--tinta);font:400 16px/1.5 Archivo,system-ui,sans-serif}
@@ -97,6 +97,17 @@ td:last-child,th:last-child{text-align:right;padding-right:0;font-variant-numeri
 .comando{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:0 0 20px;padding:14px 18px;background:var(--papel);border-left:6px solid var(--amarelo);white-space:pre-wrap}
 code{font-family:Consolas,ui-monospace,monospace;font-size:15px;overflow-wrap:anywhere}
 .accoes{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+
+/* teste de anonimato */
+.curto{max-width:270px;margin-bottom:24px}
+.achado{font-size:clamp(20px,2.2vw,26px);line-height:1.25;font-weight:500;margin:0 0 18px;max-width:28em}
+.achado strong{font-weight:760}
+#a-tela{display:block;width:100%}
+.legenda{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;margin:16px 0;padding:0;font-size:14px}
+.legenda li::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;background:var(--cor)}
+.l1{--cor:var(--vermelho)}.l2{--cor:var(--amarelo)}.l3{--cor:var(--multidao)}
+#a-colunas .campo{display:grid;font-weight:400;padding:8px 0;border:0;cursor:default}
+#a-sugestao .nota,#a-retiradas{margin:8px 0 0}
 
 /* filtro para IA */
 .passos{counter-reset:p;list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:32px 40px}

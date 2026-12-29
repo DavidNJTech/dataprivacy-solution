@@ -11,7 +11,7 @@
 <header class="lateral">
   <div class="marca"><img src="/web/icone.svg" alt="" width="36" height="36"><span>DataPrivacy <br>Solution</span></div>
   <nav aria-label="Principal">
-    <a href="#texto">Texto</a><a href="#ficheiros">Ficheiros</a><a href="#bases">Bases de dados</a><a href="#ia">Filtro para IA</a>
+    <a href="#texto">Texto</a><a href="#ficheiros">Ficheiros</a><a href="#anonimato">Teste de anonimato</a><a href="#bases">Bases de dados</a><a href="#ia">Filtro para IA</a>
   </nav>
   <p class="local">Tudo é processado neste computador.</p>
 </header>
@@ -46,7 +46,7 @@ Reside na Rua Amílcar Cabral, n.º 12, em Luanda.</textarea>
       <div id="t-escala"></div>
       <fieldset id="t-tipos"><legend>Proteger</legend></fieldset>
       <label class="campo">Forma de proteger
-        <select id="t-modo"><option value="parcial">Esconder parte</option><option value="etiqueta">Trocar por etiqueta</option><option value="pseudonimo">Trocar por código fixo</option></select>
+        <select id="t-modo"><option value="parcial">Esconder parte</option><option value="ficticio">Trocar por dados fictícios</option><option value="etiqueta">Trocar por etiqueta</option><option value="pseudonimo">Trocar por código fixo</option></select>
       </label>
       <p class="erro" id="t-erro" role="alert"></p>
     </aside>
@@ -57,8 +57,31 @@ Reside na Rua Amílcar Cabral, n.º 12, em Luanda.</textarea>
   <h1>Ficheiros por ordem de exposição</h1>
   <label class="largar" id="zona"><input type="file" id="fich" multiple accept=".csv,.xlsx,.docx,.txt,.pdf">
     <strong>Escolhe ficheiros ou larga-os aqui</strong><span>CSV, Excel, Word, TXT ou PDF com texto, até 10 MB cada</span></label>
+  <label class="campo curto">Cópia protegida
+    <select id="f-modo"><option value="parcial">Esconder parte</option><option value="ficticio">Trocar por dados fictícios</option><option value="etiqueta">Trocar por etiqueta</option></select>
+  </label>
   <p class="erro" id="f-erro" role="alert"></p>
   <div id="f-lista" aria-live="polite"></div>
+</section>
+
+<section id="v-anonimato" class="vista" hidden>
+  <h1>Sem nomes, ainda dá para saber quem é?</h1>
+  <p class="intro">Data de nascimento, município e profissão juntos podem apontar para uma só pessoa. Cada quadrado é uma pessoa da tua tabela.</p>
+  <div class="accoes"><label class="cheio"><input type="file" id="a-fich" class="oculto" accept=".csv,.xlsx">Escolher tabela</label><button type="button" class="leve" id="a-exemplo">Ver um exemplo</button></div>
+  <p class="erro" id="a-erro" role="alert"></p>
+  <div class="duas" id="a-res" hidden>
+    <div>
+      <p class="achado" id="a-frase" aria-live="polite"></p>
+      <canvas id="a-tela" role="img"></canvas>
+      <ul class="legenda"><li class="l1">Única: ninguém é igual</li><li class="l2">Em grupo de 2 a 4</li><li class="l3">Em grupo de 5 ou mais</li></ul>
+      <p class="nota" id="a-directas"></p>
+    </div>
+    <aside class="margem">
+      <fieldset id="a-colunas"><legend>O que se sabe da pessoa</legend></fieldset>
+      <div id="a-sugestao"><button type="button" class="cheio" id="a-aplicar">Aplicar sugestão</button><p class="nota" id="a-nota"></p></div>
+      <div><button type="button" class="leve" id="a-copia">Descarregar cópia anonimizada</button><p class="nota" id="a-retiradas">Retira quem ficar em grupos com menos de 5.</p></div>
+    </aside>
+  </div>
 </section>
 
 <section id="v-bases" class="vista" hidden>

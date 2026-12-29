@@ -1,12 +1,12 @@
 # DataPrivacy Solution
 
-**Encontra e protege dados pessoais angolanos em textos, ficheiros e bases de dados, sem os enviar para fora do computador.**
+**Encontra dados pessoais angolanos em textos, ficheiros e bases de dados, protege-os e testa se a cópia ficou mesmo anónima. Tudo no próprio computador.**
 
 Python 3.10 a 3.13, Presidio, spaCy, FastAPI, SQL Server e PostgreSQL. Licença MIT.
 
-![Texto com os dados pessoais cobertos por tarjas](docs/ecras/2-texto-protegido.png)
+![Texto com os dados pessoais cobertos por tarjas](docs/ecras/texto-protegido.png)
 
-> **In English:** DataPrivacy Solution detects and masks Angolan personal data (national ID, tax ID, IBAN, phone numbers, names) in text, CSV, Excel, Word, PDF, SQL Server and PostgreSQL. It extends [Presidio](https://github.com/data-privacy-stack/presidio) with recognizers it does not ship for Angola and processes everything locally.
+> **In English:** DataPrivacy Solution detects and masks Angolan personal data (national ID, tax ID, IBAN, phone numbers, names) in text, CSV, Excel, Word, PDF, SQL Server and PostgreSQL. It also measures re-identification risk (k-anonymity) and can replace real data with realistic fictional data. It extends [Presidio](https://github.com/data-privacy-stack/presidio) with recognizers it does not ship for Angola and processes everything locally.
 
 ## Índice
 
@@ -49,35 +49,55 @@ Todas as pessoas e números das imagens são inventados.
 
 ### 1. Texto: ver o que está exposto
 
-![Dados pessoais assinalados a amarelo](docs/ecras/1-texto-exposto.png)
+![Dados pessoais assinalados a amarelo](docs/ecras/texto-exposto.png)
 
 Cola-se um texto e a aplicação assinala a amarelo cada dado pessoal. À direita:
 
 - **Exposição:** pontuação de 0 a 100, com o nível (baixa, média, alta ou crítica).
 - **Proteger:** os tipos de dados encontrados e quantos há de cada. Desmarcar um tipo deixa-o visível.
-- **Forma de proteger:** esconder parte, trocar por etiqueta ou trocar por um código fixo.
+- **Forma de proteger:** esconder parte, trocar por dados fictícios, por etiqueta ou por um código fixo.
 
 ### 2. Texto: a versão protegida
 
-![Os mesmos dados cobertos por tarjas](docs/ecras/2-texto-protegido.png)
+![Os mesmos dados cobertos por tarjas](docs/ecras/texto-protegido.png)
 
 O botão **Protegido** cobre os dados com tarjas e **Copiar protegido** copia essa versão. O texto continua legível: sabe-se que há um cliente e um IBAN, mas não de quem.
 
-### 3. Ficheiros: por onde começar
+### 3. Dados fictícios: um texto que parece real
 
-![Ficheiros ordenados pela exposição](docs/ecras/3-ficheiros.png)
+![O mesmo texto com dados inventados](docs/ecras/texto-ficticio.png)
+
+Em vez de tarjas, cada dado é trocado por outro inventado com o mesmo formato. Serve para testes, formação e demonstrações. Na mesma operação, a mesma pessoa recebe sempre o mesmo substituto, por isso as linhas continuam a cruzar entre si.
+
+Os números são escolhidos para não corresponderem a contas ou documentos reais: o IBAN tem dígitos de controlo certos mas usa o código de banco 9999, o BI usa a série ZZ, o e-mail usa o domínio reservado `example.com` e o telefone usa o prefixo 900.
+
+### 4. Ficheiros: por onde começar
+
+![Ficheiros ordenados pela exposição](docs/ecras/ficheiros.png)
 
 Aceita vários ficheiros CSV, Excel, Word, TXT e PDF, e ordena-os do mais exposto para o menos. Ao abrir um deles, vê-se em que coluna ou secção está cada dado, incluindo os que estão perdidos no meio de observações. **Descarregar cópia protegida** cria um ficheiro novo e não altera o original.
 
-### 4. Bases de dados: o raio-X
+### 5. Teste de anonimato: sem nomes, ainda dá para saber quem é?
 
-![Tabelas com dados pessoais](docs/ecras/4-bases-de-dados.png)
+![Quase todas as pessoas são únicas](docs/ecras/anonimato-antes.png)
+
+Tirar os nomes não torna uma tabela anónima. Neste inquérito inventado, já sem nomes, 1198 de 1200 pessoas são as únicas com aquela combinação de sexo, data de nascimento, município e profissão. Cada quadrado é uma pessoa: vermelho quando é única, amarelo em grupos de 2 a 4 e cinzento em grupos de 5 ou mais.
+
+![Depois da sugestão, quase todas se misturam](docs/ecras/anonimato-depois.png)
+
+**Aplicar sugestão** procura a menor perda de detalhe que mistura as pessoas entre si. Também se pode ajustar à mão, por exemplo trocando a data completa pela década, e o quadro muda logo. **Descarregar cópia anonimizada** cria um CSV sem identificadores e sem quem ainda se destacaria.
+
+A técnica chama-se k-anonimato. O valor 5 é uma referência comum, não um limite legal, e o teste só conhece as colunas da tabela: não sabe que outra informação alguém pode ter.
+
+### 6. Bases de dados: o raio-X
+
+![Tabelas com dados pessoais](docs/ecras/bases-de-dados.png)
 
 Mostra o relatório criado pelo comando `base`: que tabelas têm dados pessoais, em que colunas e quantas linhas se estima que afectem. No exemplo, o IBAN foi encontrado numa coluna chamada `ref01`, cujo nome não dava pistas. O raio-X corre no terminal para a palavra-passe nunca passar pelo browser.
 
-### 5. Filtro para IA
+### 7. Filtro para IA
 
-![Os quatro passos do filtro](docs/ecras/5-filtro-ia.png)
+![Os quatro passos do filtro](docs/ecras/filtro-ia.png)
 
 Permite usar um assistente de IA sem lhe entregar dados pessoais:
 
@@ -90,7 +110,7 @@ A correspondência entre etiquetas e valores fica só na página aberta e perde-
 
 ### Modo escuro e telemóvel
 
-<img src="docs/ecras/6-modo-escuro.png" alt="Interface em modo escuro" width="70%"> <img src="docs/ecras/7-telemovel.png" alt="Interface em ecrã de telemóvel" width="24%">
+<img src="docs/ecras/modo-escuro.png" alt="Interface em modo escuro" width="70%"> <img src="docs/ecras/telemovel.png" alt="Interface em ecrã de telemóvel" width="24%">
 
 O modo escuro segue a definição do sistema. As cores e a faixa lateral inspiram-se nos panos samakaka, do sul de Angola.
 
@@ -116,6 +136,8 @@ python -m dataprivacy web       # abre em http://127.0.0.1:8000
 | Analisar uma frase | `python -m dataprivacy texto "Ligar a Nzinga Mbala, 923 456 789"` |
 | Medir uma pasta, sem alterar nada | `python -m dataprivacy raiox exemplos` |
 | Criar uma cópia protegida | `python -m dataprivacy mascarar exemplos/clientes_ficticios.csv --saida resultado` |
+| Testar se uma tabela é anónima | `python -m dataprivacy anonimato exemplos/inquerito_ficticio.csv` |
+| Trocar por dados fictícios | `python -m dataprivacy mascarar exemplos/clientes_ficticios.csv --modo ficticio` |
 | Analisar uma base de dados | `python -m dataprivacy base --servidor localhost --base NOME` |
 
 **Com Docker** (ainda não testado):
@@ -182,6 +204,7 @@ Em tabelas, junta-se o nome da coluna à forma dos valores. Assim, a coluna `Nom
 |---|---|---|
 | `parcial` | `N*** M***` | leitura humana |
 | `etiqueta` | `<NOME>` | partilha e publicação |
+| `ficticio` | `Catarina Lukamba` | testes, formação e demonstrações |
 | `pseudonimo` | `NOME_a1b2c3d4e5` | cruzar tabelas sem ver os dados (HMAC-SHA256) |
 | `cofre` | `<NOME_1>` | trabalhar com IA e repor os valores no fim |
 
@@ -211,6 +234,8 @@ O modo `pseudonimo` precisa de uma chave de pelo menos 16 caracteres na variáve
 
 ## Limitações
 
+- O teste de anonimato não mede se um grupo inteiro partilha a mesma resposta sensível.
+- Os nomes fictícios vêm de uma lista de nomes comuns, por isso podem coincidir com os de pessoas reais.
 - Não garante encontrar tudo. O resultado deve ser revisto antes de ser partilhado.
 - Dados protegidos em `parcial`, `pseudonimo` ou `cofre` podem continuar a ser dados pessoais.
 - PDF digitalizado não é lido (sem OCR), e a cópia protegida de um PDF é um ficheiro de texto.
@@ -227,6 +252,8 @@ dataprivacy/
   motor.py          análise e formas de proteger
   ficheiros.py      CSV, Excel, Word, TXT e PDF
   bases.py          raio-X de SQL Server e PostgreSQL
+  ficticios.py      dados inventados com formato angolano
+  anonimato.py      teste de k-anonimato e sugestão
   risco.py          pontuação de exposição
   relatorio.py      relatório HTML
   api.py            API

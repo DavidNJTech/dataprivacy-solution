@@ -1,5 +1,6 @@
 """API e interface web. Nada é gravado em disco nem registado."""
 import base64
+import json
 import os
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import __version__
+from .anonimato import Teste
 from .ficheiros import processar
 from .motor import ROTULOS, Mascarador, analisar, repor
 from .risco import pontuar
@@ -89,3 +91,22 @@ def ficheiro(ficheiro: UploadFile = File(...), modo: str = Form("parcial")):
     for l in rel["locais"]:
         l["rotulo"] = ROTULOS.get(l["entidade"], l["entidade"])
     return {"relatorio": rel, "nome": nome, "conteudo": base64.b64encode(saida).decode(), "cofre": m.cofre}
+
+
+@app.post("/api/anonimato")
+def anonimato(ficheiro: UploadFile = File(...), niveis: str = Form("{}"), copia: bool = Form(False)):
+    dados = ficheiro.file.read(MAX_BYTES + 1)
+    if len(dados) > MAX_BYTES:
+        raise HTTPException(413, "O ficheiro passa o limite de 10 MB.")
+    try:
+        t = Teste(ficheiro.filename or "", dados)
+        t.definir(json.loads(niveis))
+        if copia:
+            csv, retiradas = t.copia()
+            return {"nome": Path(ficheiro.filename).stem + "_anonimizado.csv", "retiradas": retiradas,
+                    "conteudo": base64.b64encode(csv).decode()}
+        return t.relatorio()
+    except ValueError as e:
+        raise HTTPException(400, "As opções não são válidas." if isinstance(e, json.JSONDecodeError) else str(e))
+    except Exception:
+        raise HTTPException(400, "Não foi possível ler o ficheiro. Pode estar corrompido ou protegido por palavra-passe.")

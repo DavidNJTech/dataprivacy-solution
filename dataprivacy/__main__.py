@@ -63,6 +63,8 @@ def main(argv=None):
     f.add_argument("--saida", type=Path, default=Path("."))
     for x in (t, f):
         x.add_argument("--modo", choices=MODOS, default="parcial")
+    k = s.add_parser("anonimato", help="mede quantas pessoas continuam identificáveis numa tabela sem nomes")
+    k.add_argument("ficheiro", type=Path)
     b = s.add_parser("base", help="mede a exposição de uma base de dados, só com leitura")
     b.add_argument("--tipo", choices=("sqlserver", "postgres"), default="sqlserver")
     b.add_argument("--servidor", required=True, help=r"ex.: localhost ou PC\SQLEXPRESS")
@@ -81,6 +83,17 @@ def main(argv=None):
         uvicorn.run("dataprivacy.api:app", host="127.0.0.1", port=a.porta)
         return 0
     try:
+        if a.cmd == "anonimato":
+            from .anonimato import K, NIVEIS, Teste
+            t = Teste(a.ficheiro.name, a.ficheiro.read_bytes())
+            r = t.relatorio()
+            print(f"{r['unicas']} de {r['pessoas']} pessoas são únicas, mesmo sem {', '.join(r['directas']) or 'identificadores'}.")
+            print(f"{r['expostas']} estão em grupos com menos de {K}. Colunas usadas: {', '.join(t._activas()) or 'nenhuma'}.")
+            if r["sugestao"]:
+                for c, n in r["sugestao"]["niveis"].items():
+                    print(f"  {c}: {NIVEIS[t.tipos[c]][n]}")
+                print(f"Com esta sugestão ficam {r['sugestao']['expostas']} em grupos com menos de {K}.")
+            return 0
         if a.cmd == "base":
             return _base(a)
         if a.cmd == "raiox":
