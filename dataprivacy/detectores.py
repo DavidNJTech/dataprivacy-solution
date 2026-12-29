@@ -213,9 +213,8 @@ class NomeAngola(EntityRecognizer):
             formas = {t[0].capitalize() for t in grupo}
             conhecidos = len([f for f in formas if f in NOMES or f in APELIDOS])
             if 2 <= len(grupo) <= 6 and conhecidos:
-                res.append(
-                    RecognizerResult("PERSON", toks[i][1], toks[j - 1][2], 0.9 if conhecidos > 1 else 0.7)
-                )
+                for p in self._pessoas(toks[i:j]):
+                    res.append(RecognizerResult("PERSON", p[0][1], p[-1][2], 0.9 if conhecidos > 1 else 0.7))
             i = max(j, i + 1)
         return res
 
@@ -232,6 +231,22 @@ class NomeAngola(EntityRecognizer):
                 break
             j += 1
         return ultimo
+
+    @staticmethod
+    def _pessoas(toks):
+        """"Ana Neto e Rui Zau" são duas pessoas; "Rui Costa e Silva" é uma.
+
+        Basta uma ser conhecida para ambas contarem: descartar a outra seria deixá-la exposta.
+        """
+        partes = [[]]
+        for t in toks:
+            if t[0].lower() == "e":
+                partes.append([])
+            else:
+                partes[-1].append(t)
+        if all(sum(t[0][0].isupper() for t in p) >= 2 for p in partes):
+            return partes
+        return [toks]
 
 
 def todos():

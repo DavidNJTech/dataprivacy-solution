@@ -1,53 +1,131 @@
 # DataPrivacy Solution
 
-Encontra e mascara **dados pessoais angolanos** em textos e ficheiros, sem os enviar para fora do computador.
-Construído sobre o [Presidio](https://github.com/data-privacy-stack/presidio) (MIT).
+**Encontra e protege dados pessoais angolanos em textos, ficheiros e bases de dados, sem os enviar para fora do computador.**
 
-*English: detects and masks Angolan personal data (national ID, tax ID, IBAN, phones, names) in text, CSV, Excel, Word and PDF. Runs fully offline, built on Presidio.*
+Python 3.10 a 3.13, Presidio, spaCy, FastAPI, SQL Server e PostgreSQL. Licença MIT.
 
-![Interface](docs/interface.png)
+![Texto com os dados pessoais cobertos por tarjas](docs/ecras/2-texto-protegido.png)
+
+> **In English:** DataPrivacy Solution detects and masks Angolan personal data (national ID, tax ID, IBAN, phone numbers, names) in text, CSV, Excel, Word, PDF, SQL Server and PostgreSQL. It extends [Presidio](https://github.com/data-privacy-stack/presidio) with recognizers it does not ship for Angola and processes everything locally.
+
+## Índice
+
+1. [O problema](#o-problema)
+2. [Resultados](#resultados)
+3. [Os ecrãs](#os-ecrãs)
+4. [Instalar e usar](#instalar-e-usar)
+5. [Raio-X de uma base de dados](#raio-x-de-uma-base-de-dados)
+6. [Como funciona](#como-funciona)
+7. [Segurança](#segurança)
+8. [Limitações](#limitações)
+9. [Estrutura do projecto](#estrutura-do-projecto)
 
 ## O problema
 
-O Presidio não traz detectores para Angola. Em 1200 frases sintéticas:
+As empresas angolanas guardam BI, NIF, IBAN e telefones em folhas de cálculo, actas, reclamações e bases de dados. A Lei n.º 22/11 regula o tratamento desses dados, mas primeiro é preciso saber **onde estão**.
+
+As ferramentas internacionais ajudam pouco: o Presidio, uma das mais usadas em código aberto, não reconhece o Bilhete de Identidade, o NIF nem o IBAN de Angola. Este projecto acrescenta essa parte.
+
+## Resultados
+
+Comparação em 1200 frases sintéticas, com o mesmo modelo de português:
 
 | | Presidio de origem | DataPrivacy Solution |
 |---|---|---|
 | Bilhete de Identidade | 0% | 100% |
 | NIF de empresa | 0% | 100% |
-| IBAN AO | 0% | 100% |
+| IBAN de Angola | 0% | 100% |
 | Telefone | 32% | 100% |
 | Nomes das listas internas | 92% | 100% |
 | Nomes fora das listas | 79% | 88% |
 | **Cobertura total** | **52%** | **98%** |
 | **Precisão** | **79%** | **99%** |
 
-**Como ler:** as frases são geradas por modelos e seguem os formatos que os detectores conhecem. Em documentos reais o resultado será mais baixo. O número mais honesto é o dos nomes fora das listas (88%). Reproduz com `python avaliacao/avaliar.py`.
+**Como ler estes números:** as frases seguem formatos que os detectores conhecem, por isso em documentos reais o resultado será mais baixo. O valor mais representativo é o dos nomes fora das listas (88%). Para repetir a medição: `python avaliacao/avaliar.py`.
+
+## Os ecrãs
+
+Todas as pessoas e números das imagens são inventados.
+
+### 1. Texto: ver o que está exposto
+
+![Dados pessoais assinalados a amarelo](docs/ecras/1-texto-exposto.png)
+
+Cola-se um texto e a aplicação assinala a amarelo cada dado pessoal. À direita:
+
+- **Exposição:** pontuação de 0 a 100, com o nível (baixa, média, alta ou crítica).
+- **Proteger:** os tipos de dados encontrados e quantos há de cada. Desmarcar um tipo deixa-o visível.
+- **Forma de proteger:** esconder parte, trocar por etiqueta ou trocar por um código fixo.
+
+### 2. Texto: a versão protegida
+
+![Os mesmos dados cobertos por tarjas](docs/ecras/2-texto-protegido.png)
+
+O botão **Protegido** cobre os dados com tarjas e **Copiar protegido** copia essa versão. O texto continua legível: sabe-se que há um cliente e um IBAN, mas não de quem.
+
+### 3. Ficheiros: por onde começar
+
+![Ficheiros ordenados pela exposição](docs/ecras/3-ficheiros.png)
+
+Aceita vários ficheiros CSV, Excel, Word, TXT e PDF, e ordena-os do mais exposto para o menos. Ao abrir um deles, vê-se em que coluna ou secção está cada dado, incluindo os que estão perdidos no meio de observações. **Descarregar cópia protegida** cria um ficheiro novo e não altera o original.
+
+### 4. Bases de dados: o raio-X
+
+![Tabelas com dados pessoais](docs/ecras/4-bases-de-dados.png)
+
+Mostra o relatório criado pelo comando `base`: que tabelas têm dados pessoais, em que colunas e quantas linhas se estima que afectem. No exemplo, o IBAN foi encontrado numa coluna chamada `ref01`, cujo nome não dava pistas. O raio-X corre no terminal para a palavra-passe nunca passar pelo browser.
+
+### 5. Filtro para IA
+
+![Os quatro passos do filtro](docs/ecras/5-filtro-ia.png)
+
+Permite usar um assistente de IA sem lhe entregar dados pessoais:
+
+1. Escreve-se o pedido normalmente.
+2. A aplicação troca os dados por etiquetas como `<NOME_1>`, e é essa versão que se copia para a IA.
+3. Cola-se a resposta da IA.
+4. A aplicação repõe os valores verdadeiros.
+
+A correspondência entre etiquetas e valores fica só na página aberta e perde-se ao fechá-la.
+
+### Modo escuro e telemóvel
+
+<img src="docs/ecras/6-modo-escuro.png" alt="Interface em modo escuro" width="70%"> <img src="docs/ecras/7-telemovel.png" alt="Interface em ecrã de telemóvel" width="24%">
+
+O modo escuro segue a definição do sistema. As cores e a faixa lateral inspiram-se nos panos samakaka, do sul de Angola.
 
 ## Instalar e usar
 
-Python 3.10 a 3.13.
+É preciso Python 3.10 a 3.13.
 
 ```bash
+git clone https://github.com/DavidNJTech/dataprivacy-solution.git
+cd dataprivacy-solution
 python -m venv .venv
-.venv\Scripts\activate          # Windows  |  Linux/macOS: source .venv/bin/activate
+.venv\Scripts\activate          # Linux e macOS: source .venv/bin/activate
 pip install -r requirements.txt
-
-python -m dataprivacy web                                   # http://127.0.0.1:8000
-python -m dataprivacy raiox exemplos                        # mede a exposição de uma pasta
-python -m dataprivacy mascarar exemplos/clientes_ficticios.csv --saida resultado
-python -m dataprivacy texto "Ligar a Nzinga Mbala, 923 456 789"
+python -m dataprivacy web       # abre em http://127.0.0.1:8000
 ```
 
-Com Docker: `docker build -t dataprivacy . && docker run --rm -p 127.0.0.1:8000:8000 dataprivacy`
+**No VS Code:** abre a pasta, aceita as extensões recomendadas, escolhe o ambiente `.venv` e carrega em F5.
 
-No VS Code: abre a pasta, aceita as extensões recomendadas e carrega em F5.
+**Na linha de comandos:**
 
-A interface não tem login e só responde em `localhost`. Não a exponhas numa rede sem um proxy com autenticação.
+| Para | Comando |
+|---|---|
+| Analisar uma frase | `python -m dataprivacy texto "Ligar a Nzinga Mbala, 923 456 789"` |
+| Medir uma pasta, sem alterar nada | `python -m dataprivacy raiox exemplos` |
+| Criar uma cópia protegida | `python -m dataprivacy mascarar exemplos/clientes_ficticios.csv --saida resultado` |
+| Analisar uma base de dados | `python -m dataprivacy base --servidor localhost --base NOME` |
+
+**Com Docker** (ainda não testado):
+
+```bash
+docker build -t dataprivacy .
+docker run --rm -p 127.0.0.1:8000:8000 dataprivacy
+```
 
 ## Raio-X de uma base de dados
-
-Lê uma amostra de cada tabela de SQL Server ou PostgreSQL e diz onde estão os dados pessoais, incluindo os que se escondem em texto livre.
 
 ```bash
 pip install -r requirements-bases.txt
@@ -55,76 +133,126 @@ pip install -r requirements-bases.txt
 # base de demonstração, com pessoas inventadas
 sqlcmd -S localhost -E -C -i exemplos/demo_sqlserver.sql
 
-# conta do Windows; com login SQL, junta --utilizador NOME
+# usa a conta do Windows; com login SQL, junta --utilizador NOME
 python -m dataprivacy base --servidor localhost --base DataPrivacyDemo --confiar-certificado
 ```
 
-![Raio-X](docs/raiox_base.png)
+Para PostgreSQL, junta `--tipo postgres --utilizador NOME`.
 
-Cria em `raiox/`:
-- `relatorio.html` e `relatorio.json`, só com exemplos mascarados;
-- `mascaramento_proposto.sql` (SQL Server), com Dynamic Data Masking **para rever**. A ferramenta nunca o executa.
+Cria na pasta `raiox/`:
 
-**Segurança:** só executa `SELECT`. Mesmo assim, usa um login que só tenha `db_datareader`. A palavra-passe é pedida no terminal ou lida de `DATAPRIVACY_BD_SENHA`. Usa `--confiar-certificado` só em servidores locais.
-
-**A saber:** as quantidades são estimativas a partir das primeiras 200 linhas (`--amostra` muda isto). Tabelas a que o login não tem acesso podem nem aparecer. Vistas, XML, JSON e binários não são analisados. Em colunas numéricas, só o nome da coluna permite reconhecer um telefone ou NIF.
-
-**Estado:** testado contra um PostgreSQL 16 real. Em SQL Server, foram testados o fluxo com um servidor simulado e a sintaxe T-SQL.
-
-## O que detecta
-
-| Dado | Como confirma |
+| Ficheiro | Conteúdo |
 |---|---|
-| Bilhete de Identidade / NIF de cidadão | formato 9 algarismos + 2 letras + 3 algarismos |
-| NIF de 10 algarismos | formato e palavras próximas ("NIF", "contribuinte") |
-| IBAN AO e NBA | controlo Módulo 97-10 (Aviso BNA n.º 6/15) e ISO 13616 |
-| Telefone | indicativo +244 ou formato móvel, com contexto |
-| Nome | modelo de português + lista de nomes angolanos |
-| E-mail, cartão, IP, IBAN estrangeiro, morada, data de nascimento | padrões e validação |
+| `relatorio.html` | relatório para ler ou imprimir, só com exemplos mascarados |
+| `relatorio.json` | o mesmo, para abrir no ecrã Bases de dados |
+| `mascaramento_proposto.sql` | proposta de Dynamic Data Masking para SQL Server, **para rever**; a ferramenta nunca a executa |
 
-## Modos de mascaramento
+As quantidades são estimativas a partir das primeiras 200 linhas de cada tabela (`--amostra` muda isto).
+
+**Estado:** testado num PostgreSQL 16 real. Em SQL Server foram testados o fluxo, com um servidor simulado, e a sintaxe T-SQL. Falta o teste num servidor verdadeiro.
+
+## Como funciona
+
+```mermaid
+flowchart LR
+    A[Texto, ficheiro<br>ou base de dados] --> B[Detectores angolanos<br>e modelo de português]
+    B --> C[Escolha do melhor<br>resultado por trecho]
+    C --> D[Pontuação<br>de exposição]
+    C --> E[Mascaramento]
+    D --> F[Relatório]
+    E --> G[Cópia protegida]
+```
+
+### O que detecta e como confirma
+
+| Dado | Confirmação |
+|---|---|
+| Bilhete de Identidade e NIF de cidadão | formato: 9 algarismos, 2 letras, 3 algarismos |
+| NIF de 10 algarismos | formato e palavras próximas, como "NIF" ou "contribuinte" |
+| IBAN e número de conta | dígitos de controlo Módulo 97-10 (Aviso do BNA n.º 6/15) e ISO 13616 |
+| Telefone | indicativo +244 ou formato móvel, com contexto |
+| Nome | modelo de português e lista de nomes angolanos |
+| E-mail, cartão, IP, IBAN estrangeiro, morada, data de nascimento | padrões e, quando existe, validação |
+
+Em tabelas, junta-se o nome da coluna à forma dos valores. Assim, a coluna `Nome` de uma tabela de produtos não é tomada por nomes de pessoas.
+
+### Formas de proteger
 
 | Modo | Resultado | Para que serve |
 |---|---|---|
 | `parcial` | `N*** M***` | leitura humana |
 | `etiqueta` | `<NOME>` | partilha e publicação |
 | `pseudonimo` | `NOME_a1b2c3d4e5` | cruzar tabelas sem ver os dados (HMAC-SHA256) |
-| `cofre` | `<NOME_1>` | usar um assistente de IA e repor os valores no fim |
+| `cofre` | `<NOME_1>` | trabalhar com IA e repor os valores no fim |
 
-O modo `pseudonimo` lê a chave de `DATAPRIVACY_CHAVE` (mínimo 16 caracteres).
-Dados mascarados em `parcial`, `pseudonimo` ou `cofre` podem continuar a ser dados pessoais.
+O modo `pseudonimo` precisa de uma chave de pelo menos 16 caracteres na variável `DATAPRIVACY_CHAVE`.
 
-## Pontuação de exposição
+### Pontuação de exposição
 
-`sensibilidade do dado mais grave (até 60) + variedade de tipos (até 20) + volume (até 20)`
+`dado mais sensível (até 60) + variedade de tipos (até 20) + volume (até 20)`
+
+| Pontos | Nível |
+|---|---|
+| 0 a 34 | Baixa |
+| 35 a 59 | Média |
+| 60 a 79 | Alta |
+| 80 a 100 | Crítica |
 
 É uma heurística para decidir por onde começar, não uma avaliação legal. Os pesos estão em `dataprivacy/risco.py`.
 
+## Segurança
+
+- **Sem rede:** depois da instalação, a análise não faz ligações à internet. Há um teste que falha se isso mudar.
+- **Nada fica guardado:** a interface web não grava textos nem ficheiros em disco.
+- **Só neste computador:** responde apenas em `localhost`. Não tem login, por isso não deve ser exposta numa rede sem um proxy com autenticação.
+- **Bases de dados:** só executa `SELECT`. Mesmo assim, usa um login limitado a `db_datareader`. A palavra-passe é pedida no terminal ou lida de `DATAPRIVACY_BD_SENHA`.
+- **Relatórios:** contêm apenas exemplos mascarados.
+- **Cofre na linha de comandos:** o modo `cofre` cria um ficheiro `.cofre.json` com os valores originais, que deve ficar em local seguro.
+
 ## Limitações
 
-- Não garante encontrar tudo: revê o resultado antes de partilhar.
-- PDF digitalizado não é lido (sem OCR), e o resultado de um PDF é um ficheiro de texto.
-- Em Word, a formatação dentro dos parágrafos mascarados perde-se. Caixas de texto e notas não são analisadas.
-- Em Excel, comentários, fórmulas com dados escritos dentro e nomes de folhas não são tratados.
+- Não garante encontrar tudo. O resultado deve ser revisto antes de ser partilhado.
+- Dados protegidos em `parcial`, `pseudonimo` ou `cofre` podem continuar a ser dados pessoais.
+- PDF digitalizado não é lido (sem OCR), e a cópia protegida de um PDF é um ficheiro de texto.
+- Em Word, perde-se a formatação dentro dos parágrafos protegidos. Caixas de texto e notas não são analisadas.
+- Em Excel, comentários, dados escritos dentro de fórmulas e nomes de folhas não são tratados.
+- Em bases de dados, vistas, XML, JSON e binários não são analisados. Tabelas sem permissão podem não aparecer.
 - Uma avenida citada como lugar público é marcada como morada.
-- O BI e o NIF não têm dígito de controlo público, por isso só o formato é verificado.
 
-## Estrutura
+## Estrutura do projecto
 
 ```
-dataprivacy/detectores.py   detectores angolanos
-dataprivacy/motor.py        análise e modos de mascaramento
-dataprivacy/ficheiros.py    csv, xlsx, docx, txt, pdf
-dataprivacy/bases.py        raio-X de SQL Server e PostgreSQL
-dataprivacy/relatorio.py    relatório HTML
-dataprivacy/risco.py        pontuação
-dataprivacy/api.py, web/    API e interface
-avaliacao/                  comparação com o Presidio de origem
-tests/                      pip install -r requirements-dev.txt && python -m pytest
+dataprivacy/
+  detectores.py     detectores angolanos
+  motor.py          análise e formas de proteger
+  ficheiros.py      CSV, Excel, Word, TXT e PDF
+  bases.py          raio-X de SQL Server e PostgreSQL
+  risco.py          pontuação de exposição
+  relatorio.py      relatório HTML
+  api.py            API
+  web/              interface
+avaliacao/          comparação com o Presidio de origem
+exemplos/           dados inventados e scripts das bases de demonstração
+tests/              testes automáticos
+docs/ecras/         imagens deste documento
 ```
 
-Todos os dados de exemplo são inventados. Tipo de letra: Archivo (SIL OFL 1.1), incluído em `dataprivacy/web/fontes`.
+Para correr os testes:
 
-## Autor
+```bash
+pip install -r requirements-bases.txt -r requirements-dev.txt
+python -m pytest
+```
 
-David Ngonde João, [@DavidNJTech](https://github.com/DavidNJTech). Licença MIT.
+## Próximos passos
+
+- [ ] Testar num SQL Server verdadeiro
+- [ ] Ler PDF digitalizados (OCR)
+- [ ] Alargar a lista de nomes angolanos
+- [ ] Medir os resultados em documentos reais anonimizados
+
+## Autor e licença
+
+**David Ngonde João** ([@DavidNJTech](https://github.com/DavidNJTech) no GitHub)
+
+Código com licença [MIT](LICENSE). Tipo de letra Archivo com licença SIL OFL 1.1, incluída em `dataprivacy/web/fontes`.

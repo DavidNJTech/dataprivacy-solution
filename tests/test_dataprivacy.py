@@ -55,6 +55,15 @@ def test_nao_inventa(texto):
     assert not tipos(texto)
 
 
+@pytest.mark.parametrize("texto,nomes", [
+    ("Presentes: Ivone Sakala e Pedro Malungo.", ["Ivone Sakala", "Pedro Malungo"]),
+    ("Reunião com Pedro Malungo e Weza Lufukisa às 10h.", ["Pedro Malungo", "Weza Lufukisa"]),
+    ("O contrato de Pedro Neto e Silva foi assinado.", ["Pedro Neto e Silva"]),
+])
+def test_separa_pessoas(texto, nomes):
+    assert [texto[a.inicio:a.fim] for a in analisar(texto) if a.entidade == "PERSON"] == nomes
+
+
 def test_iban_com_erro_continua_protegido():
     assert "AO_IBAN" in tipos("IBAN AO06" + nba()[:-1] + "0")
 
