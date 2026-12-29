@@ -1,0 +1,31 @@
+{
+  "Presidio de origem": {
+    "NOME": 0.923,
+    "NOME_NOVO": 0.787,
+    "BI": 0.0,
+    "NIF": 0.0,
+    "IBAN": 0.0,
+    "TELEFONE": 0.32,
+    "EMAIL": 1.0,
+    "COBERTURA": 0.518,
+    "PRECISAO": 0.788,
+    "falsos_positivos": {
+      "TELEFONE": 185,
+      "NOME": 24
+    }
+  },
+  "DataPrivacy Solution": {
+    "NOME": 1.0,
+    "NOME_NOVO": 0.883,
+    "BI": 1.0,
+    "NIF": 1.0,
+    "IBAN": 1.0,
+    "TELEFONE": 1.0,
+    "EMAIL": 1.0,
+    "COBERTURA": 0.977,
+    "PRECISAO": 0.994,
+    "falsos_positivos": {
+      "NOME": 9
+    }
+  }
+}

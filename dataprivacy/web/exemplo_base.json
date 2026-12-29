@@ -1,0 +1,160 @@
+{
+  "motor": "PostgreSQL",
+  "tabelas_vistas": 5,
+  "amostra": 200,
+  "tabelas": [
+    {
+      "esquema": "public",
+      "tabela": "clientes",
+      "linhas": 300,
+      "amostra": 200,
+      "risco": {
+        "pontos": 91,
+        "nivel": "Crítico",
+        "partes": {
+          "sensibilidade": 55,
+          "combinacao": 20,
+          "volume": 16
+        }
+      },
+      "colunas": [
+        {
+          "nome": "nomecompleto",
+          "tipo": "character varying",
+          "entidade": "PERSON",
+          "percentagem": 100.0,
+          "estimativa": 300,
+          "exemplo": "C*** K***",
+          "coluna_inteira": true,
+          "rotulo": "Nome"
+        },
+        {
+          "nome": "numdocumento",
+          "tipo": "character varying",
+          "entidade": "AO_BI",
+          "percentagem": 100.0,
+          "estimativa": 300,
+          "exemplo": "***********742",
+          "coluna_inteira": true,
+          "rotulo": "Bilhete de Identidade"
+        },
+        {
+          "nome": "datanascimento",
+          "tipo": "date",
+          "entidade": "DATA_NASCIMENTO",
+          "percentagem": 100.0,
+          "estimativa": 300,
+          "exemplo": "**/**/1960",
+          "coluna_inteira": true,
+          "rotulo": "Data de nascimento"
+        },
+        {
+          "nome": "telemovel",
+          "tipo": "bigint",
+          "entidade": "AO_TELEFONE",
+          "percentagem": 100.0,
+          "estimativa": 300,
+          "exemplo": "919******",
+          "coluna_inteira": true,
+          "rotulo": "Telefone"
+        },
+        {
+          "nome": "email",
+          "tipo": "character varying",
+          "entidade": "EMAIL_ADDRESS",
+          "percentagem": 100.0,
+          "estimativa": 300,
+          "exemplo": "c***@exemplo.ao",
+          "coluna_inteira": true,
+          "rotulo": "E-mail"
+        },
+        {
+          "nome": "morada",
+          "tipo": "character varying",
+          "entidade": "MORADA",
+          "percentagem": 100.0,
+          "estimativa": 300,
+          "exemplo": "<MORADA>",
+          "coluna_inteira": true,
+          "rotulo": "Morada"
+        }
+      ]
+    },
+    {
+      "esquema": "public",
+      "tabela": "reclamacoes",
+      "linhas": 120,
+      "amostra": 120,
+      "risco": {
+        "pontos": 69,
+        "nivel": "Alto",
+        "partes": {
+          "sensibilidade": 50,
+          "combinacao": 10,
+          "volume": 9
+        }
+      },
+      "colunas": [
+        {
+          "nome": "descricao",
+          "tipo": "character varying",
+          "entidade": "PERSON",
+          "percentagem": 20.8,
+          "estimativa": 25,
+          "exemplo": "S*** T***",
+          "coluna_inteira": false,
+          "rotulo": "Nome"
+        },
+        {
+          "nome": "descricao",
+          "tipo": "character varying",
+          "entidade": "AO_TELEFONE",
+          "percentagem": 20.8,
+          "estimativa": 25,
+          "exemplo": "927******",
+          "coluna_inteira": false,
+          "rotulo": "Telefone"
+        },
+        {
+          "nome": "descricao",
+          "tipo": "character varying",
+          "entidade": "AO_IBAN",
+          "percentagem": 20.8,
+          "estimativa": 25,
+          "exemplo": "AO06 **** **** **** **** *187 4",
+          "coluna_inteira": false,
+          "rotulo": "IBAN"
+        }
+      ]
+    },
+    {
+      "esquema": "public",
+      "tabela": "contas",
+      "linhas": 350,
+      "amostra": 200,
+      "risco": {
+        "pontos": 63,
+        "nivel": "Alto",
+        "partes": {
+          "sensibilidade": 50,
+          "combinacao": 0,
+          "volume": 13
+        }
+      },
+      "colunas": [
+        {
+          "nome": "ref01",
+          "tipo": "character varying",
+          "entidade": "AO_IBAN",
+          "percentagem": 100.0,
+          "estimativa": 350,
+          "exemplo": "AO06 **** **** **** **** *665 7",
+          "coluna_inteira": true,
+          "rotulo": "IBAN"
+        }
+      ]
+    }
+  ],
+  "nao_lidas": [],
+  "colunas_nao_analisadas": []
+}

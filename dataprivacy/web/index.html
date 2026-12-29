@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataPrivacy Solution</title>
+<link rel="icon" href="/web/icone.svg">
+<link rel="stylesheet" href="/web/estilo.css">
+</head>
+<body>
+<header class="lateral">
+  <div class="marca"><img src="/web/icone.svg" alt="" width="36" height="36"><span>DataPrivacy <br>Solution</span></div>
+  <nav aria-label="Principal">
+    <a href="#texto">Texto</a><a href="#ficheiros">Ficheiros</a><a href="#bases">Bases de dados</a><a href="#ia">Filtro para IA</a>
+  </nav>
+  <p class="local">Tudo é processado neste computador.</p>
+</header>
+
+<main>
+<section id="v-texto" class="vista">
+  <h1>O que este texto revela sobre alguém</h1>
+  <div class="duas">
+    <div class="folha">
+      <div class="ferramentas">
+        <div class="comutador" role="group" aria-label="Vista do documento">
+          <button type="button" id="b-exposto" aria-pressed="true">Exposto</button><button type="button" id="b-protegido" aria-pressed="false">Protegido</button>
+        </div>
+        <span class="espaco"></span>
+        <button type="button" class="leve" id="b-editar">Editar texto</button>
+        <button type="button" class="leve" id="b-copiar">Copiar protegido</button>
+      </div>
+      <div id="doc" class="doc" tabindex="0" aria-label="Documento analisado"></div>
+      <form id="f-texto" hidden>
+        <label class="oculto" for="entrada">Texto a analisar</label>
+        <textarea id="entrada" class="doc" spellcheck="false" placeholder="Cola aqui um e-mail, uma acta ou uma reclamação">Reclamação n.º 118
+
+A cliente Nzinga Mbala, portadora do BI 004567890LA041 e nascida em 12/03/1990, informa que o seu cartão ficou retido no ATM de Viana.
+
+Pede que o valor seja devolvido para o IBAN AO06 0040 0000 7312 4589 1014 0 e que a resposta siga para nzinga@exemplo.ao. Prefere ser contactada pelo 923 456 789, depois das 17h.
+
+Reside na Rua Amílcar Cabral, n.º 12, em Luanda.</textarea>
+        <div class="ferramentas pe"><span class="espaco"></span><button type="submit" class="cheio">Analisar texto</button></div>
+      </form>
+    </div>
+    <aside class="margem" aria-live="polite">
+      <div id="t-escala"></div>
+      <fieldset id="t-tipos"><legend>Proteger</legend></fieldset>
+      <label class="campo">Forma de proteger
+        <select id="t-modo"><option value="parcial">Esconder parte</option><option value="etiqueta">Trocar por etiqueta</option><option value="pseudonimo">Trocar por código fixo</option></select>
+      </label>
+      <p class="erro" id="t-erro" role="alert"></p>
+    </aside>
+  </div>
+</section>
+
+<section id="v-ficheiros" class="vista" hidden>
+  <h1>Ficheiros por ordem de exposição</h1>
+  <label class="largar" id="zona"><input type="file" id="fich" multiple accept=".csv,.xlsx,.docx,.txt,.pdf">
+    <strong>Escolhe ficheiros ou larga-os aqui</strong><span>CSV, Excel, Word, TXT ou PDF com texto, até 10 MB cada</span></label>
+  <p class="erro" id="f-erro" role="alert"></p>
+  <div id="f-lista" aria-live="polite"></div>
+</section>
+
+<section id="v-bases" class="vista" hidden>
+  <h1>Onde estão os dados pessoais na base</h1>
+  <p class="intro">O raio-X corre no terminal, para a palavra-passe nunca passar pelo browser. Só lê dados. Depois abre aqui o <code>relatorio.json</code>.</p>
+  <pre class="comando"><code id="cmd">python -m dataprivacy base --servidor localhost --base NOME</code><button type="button" class="leve" id="b-cmd">Copiar comando</button></pre>
+  <div class="accoes"><label class="cheio"><input type="file" id="b-rel" class="oculto" accept=".json">Abrir relatório</label><button type="button" class="leve" id="b-exemplo">Ver um exemplo</button></div>
+  <p class="erro" id="b-erro" role="alert"></p>
+  <div id="b-lista" aria-live="polite"></div>
+</section>
+
+<section id="v-ia" class="vista" hidden>
+  <h1>Usa um assistente de IA sem lhe dar os dados</h1>
+  <ol class="passos">
+    <li><h2><label for="i-pedido">Escreve o pedido</label></h2><textarea id="i-pedido">Escreve um e-mail curto a Ivone Sakala a confirmar que o telefone 912 345 678 ficou registado na conta dela.</textarea><button type="button" class="cheio" id="b-ia">Proteger pedido</button></li>
+    <li><h2><label for="i-limpo">Copia esta versão para a IA</label></h2><textarea id="i-limpo" readonly placeholder="O pedido protegido aparece aqui"></textarea><button type="button" class="leve" id="b-ia-copiar">Copiar pedido protegido</button></li>
+    <li><h2><label for="i-resposta">Cola a resposta da IA</label></h2><textarea id="i-resposta" placeholder="Mantém as etiquetas, como &lt;NOME_1&gt;"></textarea><button type="button" class="cheio" id="b-repor">Repor os dados</button></li>
+    <li><h2><label for="i-final">Resposta pronta a usar</label></h2><textarea id="i-final" readonly placeholder="A resposta com os dados verdadeiros aparece aqui"></textarea><button type="button" class="leve" id="b-final">Copiar resposta</button></li>
+  </ol>
+  <p class="erro" id="i-erro" role="alert"></p>
+</section>
+</main>
+<script src="/web/app.js"></script>
+</body>
+</html>
